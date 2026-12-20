@@ -145,24 +145,7 @@ if ($date != "" && strlen($date) == 10) {
     }
 }
 
-// convert # symbol for some sites
-$sym = "#";
-$site_l = $site;
-preg_match_all(".$sym.", $site, $id);
-$check1 = @$id[0][0];
-if ($check1 == $sym) {
-    $exam = str_split($site);
-    if ($exam[0] == $sym) {
-        $exam[0] = "%23";
-    }
-    if ($exam[1] == $sym) {
-        $exam[1] = "%23";
-    }
-    if ($exam[2] == $sym) {
-        $exam[2] = "%23";
-    }
-    $site_l = "" . $exam[0] . "" . $exam[1] . "" . $exam[2] . "";
-}
+$site_l = rawurlencode($site);
 
 // Define all kinds of variables used below
 $nam_cobb_time = array();
@@ -332,7 +315,7 @@ for ($z = 0; $z <= 7; $z++) {
     }
     $temp_maxt = 0;
     $temp_sr = 0;
-    $data = cached_fetch($link, 600);
+    $data = cached_fetch($link, 600, false);
     if ($data === FALSE) {
         continue;
     }
@@ -751,7 +734,7 @@ if (!empty($start_time) && !empty($end_time)) {
     $start = $min;
     $end = $max;
 } else {
-    $link = ROOTURL . "data/parser2.php?model=gfs&site={$site}&date=" . $parse_date_gfs . "";
+    $link = ROOTURL . "data/parser2.php?model=gfs&site={$site_l}&date=" . $parse_date_gfs . "";
 
     $data = cached_fetch($link, 600);
     $data = explode("\n", $data);
@@ -760,8 +743,7 @@ if (!empty($start_time) && !empty($end_time)) {
         $minvalid = strtotime($d[0]);
         $maxvalid = strtotime($d[1]);
     }
-    $link = ROOTURL . "data/parser2.php?model=gfsm&site={$site}&date=" . $parse_date_gfsm . "";
-    //$link = ROOTURL . "data/parser2.php?model=gfsm&site={$site}";
+    $link = ROOTURL . "data/parser2.php?model=gfsm&site={$site_l}&date=" . $parse_date_gfsm . "";
     $data = cached_fetch($link, 600);
     $data = explode("\n", $data);
     foreach ($data as $line) {
@@ -781,25 +763,25 @@ if ($var1 == "snow_accum" && $date == "") {
         $h = -1;
         if ($z == 0) {
             $dt = 1;
-            $link = METFS1 . "cobb/nam/nam_" . strtolower($site) . ".dat";
+            $link = METFS1 . "cobb/nam/nam_" . $site_l . ".dat";
         } elseif ($z == 1) {
             $dt = 1;
-            $link = METFS1 . "cobb/namm/nam_" . strtolower($site) . ".dat";
+            $link = METFS1 . "cobb/namm/nam_" . $site_l . ".dat";
         } elseif ($z == 2) {
             $dt = 3;
-            $link = METFS1 . "cobb/gfs/gfs3_" . strtolower($site) . ".dat";
+            $link = METFS1 . "cobb/gfs/gfs3_" . $site_l . ".dat";
         } elseif ($z == 3) {
             $dt = 3;
-            $link = METFS1 . "cobb/gfsm/gfs3_" . strtolower($site) . ".dat";
+            $link = METFS1 . "cobb/gfsm/gfs3_" . $site_l . ".dat";
         } elseif ($z == 4) {
             $dt = 1;
-            $link = METFS1 . "cobb/nam4km/nam4km_" . strtolower($site) . ".dat";
+            $link = METFS1 . "cobb/nam4km/nam4km_" . $site_l . ".dat";
         } elseif ($z == 5) {
             $dt = 1;
-            $link = METFS1 . "cobb/hrrr/hrrr_" . strtolower($site) . ".dat";
+            $link = METFS1 . "cobb/hrrr/hrrr_" . $site_l . ".dat";
         } elseif ($z == 6) {
             $dt = 1;
-            $link = METFS1 . "cobb/rrfs/rrfs_" . strtolower($site) . ".dat";
+            $link = METFS1 . "cobb/rrfs/rrfs_" . $site_l . ".dat";
         }
         $data = cached_fetch($link, 600);
         if ($data === False) {
@@ -1045,7 +1027,7 @@ for ($z = 0; $z <= 2; $z++) {
         $nam_mos_wind_x = array();
         $nam_mos_wind_y = array();
         $mos_time = "" . $mos_year . "-" . $mos_mon . "-" . $mos_day . "%20" . $mos_h . ":00";
-        $link = "https://mesonet.agron.iastate.edu/mos/csv.php?station=" . $ob_station . "&runtime=" . $mos_time . "&model=NAM";
+        $link = "https://mesonet.agron.iastate.edu/mos/csv.php?station=" . rawurlencode($ob_station) . "&runtime=" . $mos_time . "&model=NAM";
     } elseif ($z == 1) {
         $mos_year = date('Y', $gfs_init);
         $mos_mon = date('m', $gfs_init);
@@ -1064,7 +1046,7 @@ for ($z = 0; $z <= 2; $z++) {
         $gfs_mos_wind_x = array();
         $gfs_mos_wind_y = array();
         $mos_time = "" . $mos_year . "-" . $mos_mon . "-" . $mos_day . "%20" . $mos_h . ":00";
-        $link = "https://mesonet.agron.iastate.edu/mos/csv.php?station=" . $ob_station . "&runtime=" . $mos_time . "&model=GFS";
+        $link = "https://mesonet.agron.iastate.edu/mos/csv.php?station=" . rawurlencode($ob_station) . "&runtime=" . $mos_time . "&model=GFS";
     } elseif ($z == 2) {
         $mos_year = date('Y', $gfsm_init);
         $mos_mon = date('m', $gfsm_init);
@@ -1083,7 +1065,7 @@ for ($z = 0; $z <= 2; $z++) {
         $gfsm_mos_wind_x = array();
         $gfsm_mos_wind_y = array();
         $mos_time = "" . $mos_year . "-" . $mos_mon . "-" . $mos_day . "%20" . $mos_h . ":00";
-        $link = "https://mesonet.agron.iastate.edu/mos/csv.php?station=" . $ob_station . "&runtime=" . $mos_time . "&model=GFS";
+        $link = "https://mesonet.agron.iastate.edu/mos/csv.php?station=" . rawurlencode($ob_station) . "&runtime=" . $mos_time . "&model=GFS";
     }
     $k = -1;
     $data = cached_fetch($link, 1800);

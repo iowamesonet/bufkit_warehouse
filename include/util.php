@@ -23,9 +23,10 @@ function get_realtime_lines($partial) {
  *
  * @param string $url The URL to fetch.
  * @param int $ttl Seconds to cache a successful response.
+ * @param bool $cache_empty Whether to cache an empty response.
  * @return string|false The response body, or false on failure.
  */
-function cached_fetch($url, $ttl = 300)
+function cached_fetch($url, $ttl = 300, $cache_empty = true)
 {
     static $mc = null;
     static $tried = false;
@@ -51,12 +52,19 @@ function cached_fetch($url, $ttl = 300)
     for ($i = 0; $i < 60; $i++) {
         $val = $mc->get($key);
         if (is_string($val) && $val !== "") {
-            return $val[0] === "+" ? substr($val, 1) : false;
+            if ($val[0] !== "+") {
+                return false;
+            }
+            if ($cache_empty || $val !== "+") {
+                return substr($val, 1);
+            }
         }
         if ($mc->add($lockkey, 1, 30)) {
             $data = @file_get_contents($url, false, $ctx);
             if ($data === false) {
                 $mc->set($key, "-", 60);
+            } elseif ($data === "" && !$cache_empty) {
+                $mc->delete($key);
             } else {
                 $mc->set($key, "+" . $data, $ttl);
             }

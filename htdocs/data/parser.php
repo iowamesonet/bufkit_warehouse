@@ -50,6 +50,9 @@ if (!(in_array($site, $sites)) && !(in_array($site, $europe))) {
     die("Site `$site` is not available.  Try again.");
 }
 
+// Subsequent uses of the station are URL path components.
+$site = rawurlencode($site);
+
 if ($date != "" && strlen($date) == 10) {
     $d = str_split($date);
     $year = "" . $d[0] . "" . $d[1] . "" . $d[2] . "" . $d[3] . "";
@@ -171,7 +174,9 @@ if ($model == "nam") {
         $link = METFS1 . "bufkit/rap/rap_" . $site . ".buf";
         $fh = cached_fetch($link, 600);
         if ($fh === false) {
-            die();
+            http_response_code(502);
+            error_log("Failed to retrieve model data from $link");
+            die("Failed to retrieve model data.");
         }
         $lines = explode("\n", $fh);
         foreach ($lines as $line) {
@@ -245,7 +250,9 @@ if ($model == "nam") {
         $link = METFS1 . "bufkit/hrrr/hrrr_" . $site . ".buf";
         $fh = cached_fetch($link, 600);
         if ($fh === false) {
-            die();
+            http_response_code(502);
+            error_log("Failed to retrieve model data from $link");
+            die("Failed to retrieve model data.");
         }
         $lines = explode("\n", $fh);
         foreach ($lines as $line) {
@@ -303,7 +310,9 @@ if (substr($link, 0, 4) !== "http") {
 
 $fh = cached_fetch($link, $date == "" ? 600 : 86400);
 if ($fh === false) {
-    die();
+    http_response_code(502);
+    error_log("Failed to retrieve model data from $link");
+    die("Failed to retrieve model data.");
 }
 
 foreach (explode("\n", $fh) as $line) {
