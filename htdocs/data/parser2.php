@@ -50,6 +50,9 @@ if (!(in_array($site, $sites)) && !(in_array($site, $europe))) {
     die("Site " . $site . " is not available.  Try again.");
 }
 
+// Subsequent uses of the station are URL path components.
+$site = rawurlencode($site);
+
 if ($date != "" && strlen($date) == 10) {
     $d = str_split($date);
     $year = "" . $d[0] . "" . $d[1] . "" . $d[2] . "" . $d[3] . "";
