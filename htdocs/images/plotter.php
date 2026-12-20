@@ -752,10 +752,6 @@ if (!empty($start_time) && !empty($end_time)) {
     $end = $max;
 } else {
     $link = ROOTURL . "data/parser2.php?model=gfs&site={$site}&date=" . $parse_date_gfs . "";
-    //$link = ROOTURL . "data/parser2.php?model=gfs&site={$site}";
-    header('Content-type: text/plain');
-    echo $link;
-    die();
 
     $data = cached_fetch($link, 600);
     $data = explode("\n", $data);
